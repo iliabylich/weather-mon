@@ -28,6 +28,7 @@ rand = "0.10"
 maintainer = "Ilya Bylich"
 depends = "ca-certificates"
 extended-description = ""
+maintainer-scripts = "debian/"
 assets = [
     [
         "target/release/weather-mon",
