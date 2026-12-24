@@ -1,4 +1,5 @@
 name: release
+run-name: release v${{ inputs.version }}
 
 on:
   workflow_dispatch:
@@ -8,8 +9,7 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
+permissions: {}
 
 defaults:
   run:
@@ -21,6 +21,10 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      id-token: write
     env:
       VERSION: ${{ inputs.version }}
     steps:
@@ -38,9 +42,15 @@ jobs:
       - run: sudo apt install musl-tools
 
       - uses: jdx/mise-action@v5
-      - run: mise run release
-
-      - uses: ncipollo/release-action@v1
         with:
-          artifacts: "target/x86_64-unknown-linux-musl/release/weather-mon,systemd/weather-mon.service,systemd/weather-mon.socket"
-          tag: v${{ inputs.version }}
+          cache: false
+      - run: mise run release --version "$VERSION"
+
+      - run: gh release create "v$VERSION" --notes "" -- target/debian/*.deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: iliabylich/minippa@push
+        with:
+          file: target/debian/weather-mon_${{ inputs.version }}_amd64.deb
+          url: ${{ secrets.DEB_DEPLOY_URL }}

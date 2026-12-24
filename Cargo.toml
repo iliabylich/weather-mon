@@ -23,3 +23,25 @@ chrono = { version = "0.4", features = ["clock"] }
 
 [dev-dependencies]
 rand = "0.10"
+
+[package.metadata.deb]
+maintainer = "Ilya Bylich"
+depends = "ca-certificates"
+extended-description = ""
+assets = [
+    [
+        "target/release/weather-mon",
+        "usr/bin/weather-mon",
+        "755",
+    ],
+    [
+        "systemd/weather-mon.service",
+        "usr/lib/systemd/user/weather-mon.service",
+        "644",
+    ],
+    [
+        "systemd/weather-mon.socket",
+        "usr/lib/systemd/user/weather-mon.socket",
+        "644",
+    ],
+]

@@ -26,7 +26,9 @@ usage = 'arg "[log_level]" default="trace"'
 run = 'RUST_LOG={{usage.log_level}} ./target/debug/weather-mon --dev'
 
 [tasks.release]
-run = 'cargo build --release --target=x86_64-unknown-linux-musl'
+usage = 'flag "--version <version>" required=#true help="Release version in MAJOR.MINOR.PATCH format"'
+tools = { "cargo:cargo-deb" = "latest" }
+run = 'cargo deb --target=x86_64-unknown-linux-musl --deb-version "{{usage.version}}"'
 
 [tasks."cargo:outdated"]
 hide = true
